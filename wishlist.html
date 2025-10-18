@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist - StyleShop</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header (same as products.html) -->
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <a href="index.html">StyleShop</a>
+                </div>
+                <nav>
+                    <ul id="menu-items">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </nav>
+                <div class="nav-icons">
+                    <div class="user-profile" onclick="toggleUserDropdown()">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" alt="User" class="user-avatar">
+                        <div class="user-info-small">
+                            <span class="user-name">Mostafa Monsef</span>
+                            <span class="user-email">mostafa@example.com</span>
+                        </div>
+                        <div class="user-dropdown">
+                            <a href="profile.html">Profile</a>
+                            <a href="Account.html">My Account</a>
+                            <a href="wishlist.html">My Wishlist</a>
+                            <a href="#" onclick="logout()">Logout</a>
+                        </div>
+                    </div>
+                    <a href="wishlist.html" class="wishlist-icon active">
+                        <i class="fas fa-heart"></i>
+                        <span class="wishlist-count">0</span>
+                    </a>
+                    <a href="cart.html" class="cart-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count">0</span>
+                    </a>
+                    <div class="menu-icon" onclick="toggleMenu()">
+                        <i class="fas fa-bars"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Wishlist Section -->
+    <section class="cart-hero">
+        <div class="container">
+            <h1>My Wishlist</h1>
+            <p>Your favorite products</p>
+        </div>
+    </section>
+
+    <section class="cart-section">
+        <div class="container">
+            <div class="wishlist-container">
+                <div class="wishlist-header">
+                    <h2>Your Wishlist (<span id="wishlist-items-count">0</span> items)</h2>
+                </div>
+                <div id="wishlist-items-list">
+                    <!-- Wishlist items will be populated here -->
+                </div>
+                <div class="empty-wishlist" id="empty-wishlist">
+                    <i class="fas fa-heart"></i>
+                    <h3>Your wishlist is empty</h3>
+                    <p>Start adding products you love to your wishlist</p>
+                    <a href="products.html" class="btn">Browse Products</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer (same as products.html) -->
+    <footer class="footer-enhanced">
+        <!-- Same footer as products.html -->
+    </footer>
+
+    <script>
+        function loadWishlist() {
+            const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+            const wishlistItemsList = document.getElementById('wishlist-items-list');
+            const emptyWishlist = document.getElementById('empty-wishlist');
+            const wishlistItemsCount = document.getElementById('wishlist-items-count');
+            
+            // Update wishlist count
+            wishlistItemsCount.textContent = wishlist.length;
+            updateWishlistCount();
+            
+            if (wishlist.length === 0) {
+                wishlistItemsList.style.display = 'none';
+                emptyWishlist.style.display = 'block';
+                return;
+            }
+            
+            wishlistItemsList.style.display = 'block';
+            emptyWishlist.style.display = 'none';
+            
+            // Render wishlist items
+            wishlistItemsList.innerHTML = '';
+            
+            wishlist.forEach(item => {
+                const wishlistItem = document.createElement('div');
+                wishlistItem.className = 'wishlist-item';
+                wishlistItem.innerHTML = `
+                    <div class="wishlist-item-image">
+                        <img src="${item.image}" alt="${item.name}">
+                    </div>
+                    <div class="wishlist-item-details">
+                        <h3>${item.name}</h3>
+                        <p class="item-price">$${item.price}</p>
+                        <div class="item-actions">
+                            <button class="btn add-to-cart-from-wishlist" data-id="${item.id}">Add to Cart</button>
+                            <button class="btn-secondary remove-from-wishlist" data-id="${item.id}">Remove</button>
+                        </div>
+                    </div>
+                `;
+                wishlistItemsList.appendChild(wishlistItem);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.add-to-cart-from-wishlist').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    const item = wishlist.find(item => item.id == id);
+                    if (item) {
+                        addToCart(item.id, item.name, item.price, item.image);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.remove-from-wishlist').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    removeFromWishlist(id);
+                });
+            });
+        }
+        
+        function removeFromWishlist(productId) {
+            let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+            wishlist = wishlist.filter(item => item.id != productId);
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            loadWishlist();
+            showToast('Product removed from wishlist!');
+        }
+        
+        function updateWishlistCount() {
+            const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+            const wishlistCount = document.querySelector('.wishlist-count');
+            if (wishlistCount) {
+                wishlistCount.textContent = wishlist.length;
+            }
+        }
+        
+        // Load wishlist when page loads
+        document.addEventListener('DOMContentLoaded', loadWishlist);
+    </script>
+</body>
+</html>
